@@ -14,14 +14,17 @@ import {
   Clock,
   Eye,
   EyeOff,
+  ListChecks,
 } from "lucide-react";
+import { useEffect, useState } from 'react'
 
 const navItems = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/menu", label: "Menu", icon: UtensilsCrossed },
-  { to: "/billing", label: "Billing", icon: Receipt },
-  { to: "/history", label: "Order History", icon: Clock },
-  { to: "/reports", label: "Reports", icon: BarChart3 },
+  { to: "/",              label: "Dashboard",     icon: LayoutDashboard },
+  { to: "/menu",          label: "Menu",          icon: UtensilsCrossed },
+  { to: "/billing",       label: "New Order",      icon: Receipt },
+  { to: "/active-orders", label: "Active Orders",  icon: ListChecks,  badge: true },
+  { to: "/history",       label: "Order History",  icon: Clock },
+  { to: "/reports",       label: "Reports",        icon: BarChart3 },
 ];
 
 export default function Layout({ children }) {
@@ -29,6 +32,17 @@ export default function Layout({ children }) {
   const { isDark, toggle } = useTheme();
   const { isPrivate, toggle: togglePrivacy } = usePrivacy();
   const navigate = useNavigate();
+  const [activeCount, setActiveCount] = useState(0);
+
+  // Poll active orders count every 30s for the badge
+  useEffect(() => {
+    const fetchCount = () =>
+      import('../api/axios').then(m => m.default.get('/orders/active'))
+        .then(r => setActiveCount(r.data?.length ?? 0)).catch(() => {});
+    fetchCount();
+    const t = setInterval(fetchCount, 30000);
+    return () => clearInterval(t);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -122,7 +136,7 @@ export default function Layout({ children }) {
           >
             Main Menu
           </p>
-          {navItems.map(({ to, label, icon: Icon }) => (
+          {navItems.map(({ to, label, icon: Icon, badge }) => (
             <NavLink
               key={to}
               to={to}
@@ -130,7 +144,7 @@ export default function Layout({ children }) {
               style={({ isActive }) => ({
                 display: "flex",
                 alignItems: "center",
-                gap: 12,
+                gap: 10,
                 padding: "10px 12px",
                 borderRadius: 10,
                 textDecoration: "none",
@@ -149,14 +163,21 @@ export default function Layout({ children }) {
               onMouseLeave={(e) => {
                 if (!e.currentTarget.getAttribute("aria-current")) {
                   e.currentTarget.style.background = "";
-                  e.currentTarget.style.color = "#94a3b8"; // always restore to sidebar text color, never inherit body
+                  e.currentTarget.style.color = "#94a3b8";
                 }
               }}
             >
               {({ isActive }) => (
                 <>
-                  <Icon size={17} color={isActive ? "#ff6b35" : undefined} />
-                  {label}
+                  <Icon size={16} color={isActive ? "#ff6b35" : undefined} />
+                  <span style={{ flex: 1 }}>{label}</span>
+                  {badge && activeCount > 0 && (
+                    <span style={{
+                      minWidth: 18, height: 18, background: '#ff6b35', color: '#fff',
+                      borderRadius: 99, fontSize: '0.65rem', fontWeight: 800,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px',
+                    }}>{activeCount}</span>
+                  )}
                 </>
               )}
             </NavLink>

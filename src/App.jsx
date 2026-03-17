@@ -9,6 +9,7 @@ import Menu from "./pages/Menu";
 import Billing from "./pages/Billing";
 import Reports from "./pages/Reports";
 import OrderHistory from "./pages/OrderHistory";
+import ActiveOrders from "./pages/ActiveOrders";
 
 function PrivateRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -32,6 +33,7 @@ function AppRoutes() {
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/menu" element={<Menu />} />
                 <Route path="/billing" element={<Billing />} />
+                <Route path="/active-orders" element={<ActiveOrders />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/history" element={<OrderHistory />} />
               </Routes>
